@@ -78,8 +78,14 @@ namespace DevBBQ.Application.Services.Implementations
 
         public List<BBQViewModel> GetAll(string query)
         {
-            var bbq = _dbContext.BBQs;
+            var bbq = _dbContext.BBQs.AsQueryable();
 
+            if (!string.IsNullOrWhiteSpace(query))
+            {
+                var search = query.Trim();
+                bbq = bbq.Where(b => b.TitleBBQ != null && b.TitleBBQ.Contains(search, StringComparison.OrdinalIgnoreCase));
+            }
+            // Ensure the query is executed against the filtered IQueryable before projecting to the view model.
             var bbqViewModel = bbq
             .Select(b => new BBQViewModel(b.Id, b.TitleBBQ, b.CreatedAt, b.BBQDay))
             .ToList();
@@ -101,12 +107,18 @@ namespace DevBBQ.Application.Services.Implementations
             return bbqViewModel;
         }
 
-        public void Update(UpdateBBQInputModel inputModel)
+        public bool Update(int id,UpdateBBQInputModel inputModel)
         {
-            var bbq = _dbContext.BBQs.SingleOrDefault(b => b.Id == inputModel.Id);
+            var bbq = _dbContext.BBQs.SingleOrDefault(b => b.Id == id);
+
+            if (bbq is null)
+            {
+                return false;
+            }
 
             bbq.Update(inputModel.TitleBBQ, inputModel.Description, inputModel.BBQDay);
             _dbContext.SaveChanges();
+            return true;
         }
 
         public BBQCompleteViewModel GetCompleteBBQ(int id)

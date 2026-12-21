@@ -1,77 +1,73 @@
 # DevBBQ
-<!-- <img width="192" alt="image" src="https://user-images.githubusercontent.com/76961685/235512783-9e5e9c7c-184b-480e-bdb6-ac168abcc9fc.png"> -->
 
-Projeto realizado com objetivo de uma mini gestão para cadastro de churrascos e participantes, utilizando .NET 7.
+API REST para organizar churrascos, cadastrar participantes e acompanhar o total de contribuições. O projeto foi criado para praticar C#, ASP.NET Core e Entity Framework Core.
 
-O objetivo deste projeto é, aperfeiçoar o framework, construindo uma **API REST**, utilizamos vários recursos como:
+## Funcionalidades
 
-- Swagger
-- Arquitetura Limpa
-    - Camadas -> Core, Infrastructure, Application, API
-- Entity Framework Core (Em Memória)
+- Cadastrar, consultar, atualizar e excluir churrascos.
+- Listar churrascos e filtrar por parte do título, sem distinguir maiúsculas de minúsculas.
+- Cadastrar, consultar e remover participantes de um churrasco.
+- Informar o valor da contribuição de cada participante.
+- Consultar os detalhes do churrasco, a lista de participantes e o total arrecadado.
 
-Mas quais funcionalidades foram implementadas?
+## Tecnologias
 
-- Cadastro, Atualização, Cancelamento e Consulta de Churrasco.
-- Cadastro de Participantes, Remoção dos mesmos.
-    - Apontados para um churrasco especifíco e seu valor de contribuição.
-    - Colocar um valor sugerido por usuário de contribuição (valor com e sem bebida inclusa).
-    - Visualizar os detalhes do churrasco, total de participantes e valor arrecadado.
+- .NET 10 e ASP.NET Core
+- Entity Framework Core 10 com o provedor InMemory
+- Swagger UI e OpenAPI com Swashbuckle
 
----
+## Como executar
 
-## Swagger
+Com o **SDK do .NET 10** instalado, rode na raiz do repositório:
 
-Ferramenta que simplifica o desenvolvimento de APIs, permitindo entre outras funcionalidades, a documentar e testar APIs. Ele consegue gerar uma interface gráfica contendo todos os pontos de acesso (Endpoints) da API, permitindo realizar requisições diretamente em sua interface.
+```bash
+dotnet build DevBBQ.sln
+dotnet run --project DevBBQ.API --no-build -- --environment Development
+```
 
----
+Com a API rodando, abra o [Swagger](http://localhost:5000/swagger/index.html). Se o terminal mostrar outra porta na linha `Now listening on`, use o endereço exibido e acrescente `/swagger`.
 
-## Arquitetura Limpa
+O banco é **em memória**. Os dados cadastrados durante o uso são descartados quando a API reinicia. Para testar uma sequência de requisições no Swagger, mantenha a API rodando entre elas.
 
-Também conhecida como **Onion Architecture**, ou Arquitetura Cebola.
-Tem como foco o **domínio** do sistema, tendo em sua essência o DDD - Domain Driven Design, sendo dividida em 4 camadas principais:
+## Rotas
 
-- Core, Infrastructure, Application e API
-    - Core ou Domain:
-        - Camada mais importante da Arquitetura Limpa. É nela onde o foco de desenvolvimento inicial deve estar. O Domain-Driven Design está bem caracterizado nos conceitos dessa arquitetura, por agregar a importância de se entender bem o domínio, as regras de negócio contidas nele, bem como o linguajar utilizado pelos diferentes usuários.(Ubíqua)
-    - Infrastructure:
-        - Camada responsável pelo código de infraestrutura, como acesso a dados, conexão com serviços de computação na nuvem, integração entre sistemas, entre outros.
-        Cada um desses sub-itens pode ser dividido em projetos próprios, como Persistence, Integration e CloudService.
-        - No acesso a dados podemos utilizar o Entity Framework Core correspondente ao contexto de dados normalmente utilizado com um arquivo DbContext.cs
-        Onde é até possível mapear nossas entidades e as relacionar.
-    - Application:
-        - Camada responsável por código de aplicação, onde as funcionalidades expostas vão estar, em forma de serviços, normalmente são utilizados Commands ou Queries, mas vai depender do padrão utilizado.
-        - Nessa camada também podemos criar nossos modelos de entrada e saída da aplicação, onde diretamente serão utilizados na nossa camada API.
-    - API:
-        - Application Programming Interface(Interface de Programação de Aplicação).
-        - Camada responsável por toda interface do nosso código, seja ela uma API com padrão REST ou até mesmo uma View Controller do padrão MVC.
-        - Aqui é onde tudo deve estar em pleno funcionamento pois ela depende de todas as outras camadas. Nessa camada nós configuramos a injeção de dependência e as demais implementações do projeto.
+### Churrascos
 
----
+| Método | Rota | Descrição |
+| --- | --- | --- |
+| `GET` | `/api/BBQ` | Lista os churrascos. Aceita o parâmetro opcional `query`. |
+| `POST` | `/api/BBQ` | Cria um churrasco e devolve seu endereço no cabeçalho `Location`. |
+| `GET` | `/api/BBQ/{id}` | Consulta os detalhes, os participantes e os totais. |
+| `PUT` | `/api/BBQ/{id}` | Atualiza o título, a descrição e a data do churrasco. |
+| `DELETE` | `/api/BBQ/{id}` | Exclui o churrasco. |
 
-## Entity Framework Core (Em Memória)
+O `PUT` usa o ID da URL. Se o corpo incluir `id`, ele deve ser igual ao da URL. IDs diferentes retornam `400`. Um churrasco inexistente retorna `404`.
 
-EF Core In-Memory é a adição de um provedor de dados que torna possível prototipar aplicações e escrever testes sem ter que configurar um banco de dados local ou externo.
+### Participantes
 
----
+Nas rotas abaixo, `{id}` identifica o churrasco e `{participantId}` identifica o participante.
 
-## Run e Build
+| Método | Rota | Descrição |
+| --- | --- | --- |
+| `POST` | `/api/BBQ/{id}/bbqparticipants` | Cadastra um participante e devolve seu endereço no cabeçalho `Location`. |
+| `GET` | `/api/BBQ/{id}/bbqparticipants/{participantId}` | Consulta um participante do churrasco indicado. |
+| `DELETE` | `/api/BBQ/{id}/bbqparticipants/{participantId}` | Remove um participante do churrasco indicado. |
 
-- Build:
-    - Uma boa prática após o clone de nosso projeto é realizar o build de nossa aplicação, pode ser realizado via terminal com o comando:
-~~~ bash
-dotnet build
-~~~
+O cadastro retorna `404` se o churrasco não existir. A consulta e a remoção retornam `404` se o participante não for encontrado naquele churrasco. Uma remoção bem-sucedida retorna `204`.
 
-- Run:
-    - Para rodarmos nossa aplicação em modo **run** precisamos garantir que estamos com nossa linha de comando apontada para a camada de **API**, nela podemos utilizar o comando:
-~~~ bash
-dotnet run
-~~~
+## Exemplo de filtro
 
-- Run e Debug:
-    - Em caso de necessitar de uma depuração do código e realizar uma análise mais profunda sobre o mesmo, podemos rodar em modo de depuração, onde utilizamos break points. Sendo assim a IDE irá realizar uma ''parada'' no momento em que a sua linha marcada está em execução:
-~~~ bash
-Basta apertar F5
-~~~
+```http
+GET /api/BBQ?query=quintal
+```
 
+O filtro encontra títulos como `Churrasco no Quintal`. `quintal`, `Quintal` e `QUINTAL` produzem o mesmo resultado. Sem `query`, a API lista todos os churrascos. Se nenhum título corresponder ao termo, a API retorna `200` com `[]`.
+
+## Estrutura do projeto
+
+| Projeto | Responsabilidade |
+| --- | --- |
+| `DevBBQ.API` | Controllers, rotas HTTP, configuração do Swagger e injeção de dependências. |
+| `DevBBQ.Application` | Serviços e modelos de entrada e saída. |
+| `DevBBQ.Core` | Entidades de churrasco e participante. |
+| `DevBBQ.Infrastructure` | Contexto do EF Core e mapeamento da relação entre churrascos e participantes. |

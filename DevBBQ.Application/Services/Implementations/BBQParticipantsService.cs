@@ -1,5 +1,7 @@
 using DevBBQ.Application.InputModels;
 using DevBBQ.Application.Services.Interfaces;
+using System.Linq;
+using System.Collections.Generic;
 using DevBBQ.Application.ViewModels;
 using DevBBQ.Core.Entities;
 using DevBBQ.Infrastructure.Persistence;
@@ -15,8 +17,13 @@ namespace DevBBQ.Application.Services.Implementations
             _dbContext = dbContext;
         }
 
-        public int Create(int id, NewBBQParticipantsInputModel inputModel)
+        public int? Create(int id, NewBBQParticipantsInputModel inputModel)
         {
+            if (!_dbContext.BBQs.Any(bbq => bbq.Id == id))
+            {
+                return null;
+            }
+
             var bbqParticipants = new BBQParticipant(inputModel.Name, inputModel.Contribution)
             {
                 BBQId = id
@@ -28,9 +35,9 @@ namespace DevBBQ.Application.Services.Implementations
             return bbqParticipants.Id;
         }
 
-        public List<BBQParticipantsViewModel> GetAll(string query)
+        public List<BBQParticipantsViewModel> GetAll(int id)
         {
-            var participants = _dbContext.BBQParticipants;
+            var participants = _dbContext.BBQParticipants.Where(b => b.BBQId == id);
 
             var bbqViewModel = participants
             .Select(b => new BBQParticipantsViewModel(b.Id, b.Name, b.Contribution, b.BBQId))
@@ -39,9 +46,9 @@ namespace DevBBQ.Application.Services.Implementations
             return bbqViewModel;
         }
 
-        public BBQParticipantsViewModel GetById(int id)
+        public BBQParticipantsViewModel GetById(int id, int participantId)
         {
-            var bbqParticipants = _dbContext.BBQParticipants.SingleOrDefault(b => b.Id == id);
+            var bbqParticipants = _dbContext.BBQParticipants.SingleOrDefault(b => b.BBQId == id && b.Id == participantId);
 
             if (bbqParticipants is null)
             {
@@ -53,15 +60,19 @@ namespace DevBBQ.Application.Services.Implementations
             return bbqParticipantsViewModel;
         }
 
-        public void Delete(int id)
+        public bool Delete(int id, int participantId)
         {
-            var bbqParticipant = _dbContext.BBQParticipants.SingleOrDefault(b => b.Id == id);
+            var participant = _dbContext.BBQParticipants.SingleOrDefault(
+            p => p.BBQId == id && p.Id == participantId);
 
-            if (bbqParticipant is not null)
+            if (participant is null)
             {
-                _dbContext.BBQParticipants.Remove(bbqParticipant);
-                _dbContext.SaveChanges();
+                return false;
             }
+
+            _dbContext.BBQParticipants.Remove(participant);
+            _dbContext.SaveChanges();
+            return true;
         }
     }
 }

@@ -9,7 +9,7 @@ namespace DevBBQ.Application.Services.Interfaces
         List<BBQViewModel> GetAll(string query);
         BBQViewModel GetById(int id);
         int Create(NewBBQInputModel inputModel);
-        void Update(UpdateBBQInputModel inputModel);
+        bool Update(int id, UpdateBBQInputModel inputModel);
         void Delete(int id);
         void AddParticipantsToBBQ(int id, List<BBQParticipant> bbqParticipants);
         BBQCompleteViewModel GetCompleteBBQ(int id);

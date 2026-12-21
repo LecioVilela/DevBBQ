@@ -94,11 +94,16 @@ namespace DevBBQ.API.Controllers
         /// <returns></returns>
         [HttpPut("{id}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
-        public IActionResult Update([FromBody] UpdateBBQInputModel bbq)
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public IActionResult Update(int id,[FromBody] UpdateBBQInputModel bbq)
         {
-            _bbqService.Update(bbq);
+            if (bbq.Id.HasValue && bbq.Id.Value != id)
+            {
+                return BadRequest("O ID do corpo deve ser igual ao ID da URL.");
+            }
 
-            return NoContent();
+            return _bbqService.Update(id, bbq) ? NoContent() : NotFound();
         }
 
         /// <summary>

@@ -2,7 +2,7 @@ using DevBBQ.Application.Services.Implementations;
 using DevBBQ.Application.Services.Interfaces;
 using DevBBQ.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 

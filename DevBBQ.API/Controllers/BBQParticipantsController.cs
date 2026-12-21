@@ -28,14 +28,21 @@ namespace DevBBQ.API.Controllers
         /// <param name="newBBQParticipantsInputModel"></param>
         /// <returns></returns>
         [HttpPost]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status201Created)]
         public IActionResult Post(int id, [FromBody] NewBBQParticipantsInputModel newBBQParticipantsInputModel)
         {
-            var bbqIdParticipants = _participants.Create(id, newBBQParticipantsInputModel);
+            var participantId = _participants.Create(id, newBBQParticipantsInputModel);
 
-            return CreatedAtAction(nameof(GetById), new { id }, bbqIdParticipants);
+            if (participantId is null)
+            {
+                return NotFound();
+            }
 
-            // Return 201 as the payload from the response body.
+            return CreatedAtAction(
+                nameof(GetById),
+                new { id, participantId = participantId.Value },
+                participantId.Value);
         }
 
         /// <summary>
@@ -48,12 +55,13 @@ namespace DevBBQ.API.Controllers
         /// Status Code 200 = Ok
         /// </remarks>
         /// <param name="id">Barbecue</param>
+        /// <param name="participantId"></param>
         /// <returns></returns>
-        [HttpGet]
+        [HttpGet("{participantId:int}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        public IActionResult GetById(int id)
+        public IActionResult GetById(int id, int participantId)
         {
-            var bbqparticipants = _participants.GetById(id);
+            var bbqparticipants = _participants.GetById(id, participantId);
 
             if (bbqparticipants is null)
             {
@@ -73,14 +81,16 @@ namespace DevBBQ.API.Controllers
         /// Status Code 204 = NoContent
         /// </remarks>
         /// <param name="id">Barbecue</param>
+        /// <param name="participantId">Participant</param>
         /// <returns></returns>
-        [HttpDelete]
+        [HttpDelete("{participantId:int}")]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
-        public IActionResult Delete(int id)
+        public IActionResult Delete(int id, int participantId)
         {
-            _participants.Delete(id);
-
-            return NoContent();
+            return _participants.Delete(id, participantId)
+                ? NoContent()
+                : NotFound();
         }
     }
 }

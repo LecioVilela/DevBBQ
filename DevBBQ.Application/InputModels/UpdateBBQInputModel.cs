@@ -8,7 +8,7 @@ namespace DevBBQ.Application.InputModels
 {
     public class UpdateBBQInputModel
     {
-        public int Id { get; set; }
+        public int? Id { get; set; }
         public string TitleBBQ { get; set; }
         public string Description { get; set; }
         public DateTime BBQDay { get; set; }
