@@ -29,6 +29,14 @@ Com a API rodando, abra o [Swagger](http://localhost:5000/swagger/index.html). S
 
 O banco é **em memória**. Os dados cadastrados durante o uso são descartados quando a API reinicia. Para testar uma sequência de requisições no Swagger, mantenha a API rodando entre elas.
 
+## Testes
+
+```bash
+dotnet test DevBBQ.sln
+```
+
+Os testes chamam a API real por HTTP, com um banco em memória vazio para cada teste. Não é preciso deixar a API rodando.
+
 ## Rotas
 
 ### Churrascos
@@ -71,3 +79,4 @@ O filtro encontra títulos como `Churrasco no Quintal`. `quintal`, `Quintal` e `
 | `DevBBQ.Application` | Serviços e modelos de entrada e saída. |
 | `DevBBQ.Core` | Entidades de churrasco e participante. |
 | `DevBBQ.Infrastructure` | Contexto do EF Core e mapeamento da relação entre churrascos e participantes. |
+| `DevBBQ.API.Tests` | Testes de integração das rotas de churrascos e participantes, em `tests/`. |
