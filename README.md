@@ -35,7 +35,7 @@ O banco é **em memória**. Os dados cadastrados durante o uso são descartados 
 dotnet test DevBBQ.sln
 ```
 
-Os testes chamam a API real por HTTP, com um banco em memória vazio para cada teste. Não é preciso deixar a API rodando.
+Os testes chamam a API real por HTTP, com um banco em memória vazio para cada teste. Não é preciso deixar a API rodando. O GitHub Actions também os executa em cada pull request e em cada mudança na `main`.
 
 ## Rotas
 
