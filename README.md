@@ -39,7 +39,7 @@ O banco é **em memória**. Os dados cadastrados durante o uso são descartados 
 | `POST` | `/api/BBQ` | Cria um churrasco e devolve seu endereço no cabeçalho `Location`. |
 | `GET` | `/api/BBQ/{id}` | Consulta os detalhes, os participantes e os totais. |
 | `PUT` | `/api/BBQ/{id}` | Atualiza o título, a descrição e a data do churrasco. |
-| `DELETE` | `/api/BBQ/{id}` | Exclui o churrasco. |
+| `DELETE` | `/api/BBQ/{id}` | Exclui o churrasco e os seus participantes. |
 
 O `PUT` usa o ID da URL. Se o corpo incluir `id`, ele deve ser igual ao da URL. IDs diferentes retornam `400`. Um churrasco inexistente retorna `404`.
 

@@ -67,7 +67,10 @@ namespace DevBBQ.Application.Services.Implementations
 
         public void Delete(int id)
         {
-            var bbqDelete = _dbContext.BBQs.SingleOrDefault(b => b.Id == id);
+            // The in-memory provider only cascades the delete to participants that are loaded.
+            var bbqDelete = _dbContext.BBQs
+                        .Include(b => b.Participants)
+                        .SingleOrDefault(b => b.Id == id);
 
             if (bbqDelete is not null)
             {
